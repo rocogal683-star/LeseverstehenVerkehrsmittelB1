@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Leseverstehen B1: Mein liebstes Verkehrsmittel</title>
+    <!-- Tailwind CSS vía CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f1f5f9;
+            color: #1e293b;
+        }
+        /* Animación suave para los desplegables y explicaciones */
+        .fade-in {
+            animation: fadeIn 0.25s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* Estilo personalizado para los selects en el texto */
+        .gap-select {
+            appearance: none;
+            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23475569' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+            background-repeat: no-repeat;
+            background-position: right 0.5rem center;
+            background-size: 1em;
+            padding-right: 2rem;
+        }
+        .gap-select:focus {
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.3);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Cabecera Institucional / Educativa -->
+    <header class="bg-slate-900 text-white shadow-md">
+        <div class="max-w-6xl mx-auto px-4 py-5 sm:px-6 lg:px-8 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+            <div>
+                <div class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-emerald-400 mb-1">
+                    <span>Pruebas de Certificación · Deutsch B1</span>
+                    <span>•</span>
+                    <span>Leseverstehen (Aufgabe 3)</span>
+                </div>
+                <h1 class="text-2xl sm:text-3xl font-bold tracking-tight">Mein liebstes Verkehrsmittel</h1>
+                <p class="text-slate-300 text-sm mt-1">
+                    Lies den Text und wähle das passende Wort (A–O) für die Lücken (1–10). Vier Wörter bleiben übrig.
+                </p>
+            </div>
+            
+            <!-- Marcador de Puntuación -->
+            <div class="flex items-center gap-3 bg-slate-800/80 border border-slate-700 px-4 py-3 rounded-xl self-start md:self-center">
+                <div class="text-right">
+                    <span class="block text-xs text-slate-400 uppercase font-semibold">Ergebnis / Puntuación</span>
+                    <span id="score-display" class="text-xl font-bold text-white">Punkte: — / 10</span>
+                </div>
+                <div id="score-badge" class="w-10 h-10 rounded-full bg-slate-700 flex items-center justify-center text-slate-300 font-bold text-sm">
+                    B1
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Barra Sticky con el Banco de Palabras (Wortbank) -->
+    <div class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm">
+        <div class="max-w-6xl mx-auto px-4 py-3 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
+                    <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path></svg>
+                    Wortbank (A – O)
+                </span>
+                <span class="text-xs text-slate-400 hidden sm:inline">
+                    Verwendete Wörter werden automatisch markiert · <span class="text-amber-600 font-medium">💡 Klicke auf „Wortart“ für Grammatik-Hilfe</span>
+                </span>
+            </div>
+            <!-- Contenedor de chips del banco de palabras -->
+            <div id="word-bank" class="flex flex-wrap gap-1.5 sm:gap-2">
+                <!-- Se genera dinámicamente con JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Contenido Principal -->
+    <main class="flex-grow max-w-5xl mx-auto w-full px-4 py-6 sm:px-6 lg:px-8 space-y-6">
+
+        <!-- Introducción del artículo -->
+        <div class="bg-blue-50/80 border border-blue-200 rounded-2xl p-5 text-slate-800 shadow-sm">
+            <p class="text-base sm:text-lg font-medium leading-relaxed">
+                Zu Fuß? Mit dem Fahrrad? Mit dem Auto? Oder mit der Bahn? Wir haben Jugendliche gefragt, wie sie gerne unterwegs sind.
+            </p>
+        </div>
+
+        <!-- Tarjetas de Testimonios (Renderizadas dinámicamente) -->
+        <div id="sections-container" class="space-y-6"></div>
+
+        <!-- Barra de Acciones Inferiores -->
+        <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="text-sm text-slate-600 text-center sm:text-left">
+                <p class="font-medium text-slate-800">Fertig mit dem Text?</p>
+                <p class="text-xs text-slate-500">Überprüfe deine Antworten und lies die zweisprachigen Erklärungen (DE / ES).</p>
+            </div>
+            <div class="flex flex-wrap items-center justify-center gap-3 w-full sm:w-auto">
+                <button id="btn-reset" type="button" class="px-5 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-700 font-semibold text-sm hover:bg-slate-50 active:scale-95 transition flex items-center gap-2 cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                    Neu starten / Reiniciar
+                </button>
+                <button id="btn-check" type="button" class="px-6 py-2.5 rounded-xl bg-blue-600 text-white font-semibold text-sm hover:bg-blue-700 shadow-md shadow-blue-600/20 active:scale-95 transition flex items-center gap-2 cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    Lösungen überprüfen
+                </button>
+            </div>
+        </div>
+
+        <!-- Fuente original -->
+        <footer class="text-center text-xs text-slate-400 pb-8">
+            Quelle: PASCH-net (Adaptiert für die Prüfungen der Junta de Andalucía · Deutsch B1)
+        </footer>
+    </main>
+
+    <!-- Lógica del Ejercicio -->
+    <script>
+        // 1. Banco de palabras completo (A - O)
+        const WORD_BANK = [
+            { id: 'A', word: 'Nähe', isExample: true },
+            { id: 'B', word: 'denn' },
+            { id: 'C', word: 'gefällt' },
+            { id: 'D', word: 'zu' },
+            { id: 'E', word: 'nach' },
+            { id: 'F', word: 'deshalb' },
+            { id: 'G', word: 'weil' },
+            { id: 'H', word: 'nimmt' },
+            { id: 'I', word: 'früher' },
+            { id: 'J', word: 'alleine' },
+            { id: 'K', word: 'heute' },
+            { id: 'L', word: 'besucht' },
+            { id: 'M', word: 'krank' },
+            { id: 'N', word: 'um' },
+            { id: 'O', word: 'gesund' }
+        ];
+
+        // 2. Datos de cada hueco (0 al 10): solución, pista gramatical en alemán y explicación bilingüe
+        const GAPS_DATA = {
+            0: {
+                correctId: 'A',
+                correctWord: 'Nähe',
+                isExample: true,
+                wortart: 'Nomen (in der Nähe + von)',
+                de: 'Feste Wendung: „in der Nähe von“ (örtliche Angabe).',
+                es: 'Expresión fija: «in der Nähe von» (cerca de).'
+            },
+            1: {
+                correctId: 'F',
+                correctWord: 'deshalb',
+                wortart: 'Konnektor (Position 1, Inversion: Verb auf Position 2)',
+                de: 'Konnektor auf Position 1 mit Inversion: Direkt danach folgt das konjugierte Verb auf Position 2 („fährt sie“). Drückt eine Konsequenz aus.',
+                es: 'Conector («por eso») en posición 1: exige inversión con el verbo conjugado en posición 2 («fährt sie»).'
+            },
+            2: {
+                correctId: 'J',
+                correctWord: 'alleine',
+                wortart: 'Adverb / Adjektiv (Modalangabe)',
+                de: 'Modalangabe mit passender Bedeutung: Ohne Führerschein darf sie nicht ohne Begleitung Auto fahren.',
+                es: 'Complemento modal con sentido lógico: como no tiene carné, aún no puede conducir «sola» («alleine»).'
+            },
+            3: {
+                correctId: 'L',
+                correctWord: 'besucht',
+                wortart: 'Verb (3. Person Plural Präsens)',
+                de: 'Konjugiertes Verb im Präsens (3. Person Plural): Das Subjekt ist „Ihre Freundinnen und Freunde“ (Plural) und „Josie“ ist das Akkusativobjekt.',
+                es: 'Verbo conjugado en presente (3.ª persona del plural): el sujeto es «Ihre Freundinnen und Freunde» (plural) y «Josie» es el complemento directo en acusativo («visitan» -> «besucht»).'
+            },
+            4: {
+                correctId: 'O',
+                correctWord: 'gesund',
+                wortart: 'Adjektiv (prädikativ nach „machen“)',
+                de: 'Prädikatives Adjektiv nach „machen“ parallel zu „fit“ („fit und gesund“). „krank“ passt logisch nicht.',
+                es: 'Adjetivo predicativo tras «machen» que encaja por significado junto a «fit» («en forma y sano/saludable»); «krank» (enfermo) no tiene sentido.'
+            },
+            5: {
+                correctId: 'H',
+                correctWord: 'nimmt',
+                wortart: 'Verb (3. Person Singular Präsens + Akkusativobjekt: „den Bus oder das Auto“)',
+                de: 'Konjugiertes Verb im Präsens (3. Person Singular, Position 2 nach dem Nebensatz) mit dem Akkusativobjekt „den Bus oder das Auto“.',
+                es: 'Verbo conjugado en presente (3.ª pers. sing., en posición 2 tras la oración subordinada) acompañado del complemento directo en acusativo «den Bus oder das Auto» («toma / coge» -> «nimmt»).'
+            },
+            6: {
+                correctId: 'B',
+                correctWord: 'denn',
+                wortart: 'Konnektor (Position 0, Hauptsatzstellung: Verb auf Position 2)',
+                de: 'Kausaler Konnektor auf Position 0 mit Hauptsatzstellung (das konjugierte Verb steht auf Position 2: „so kann sie...“). „weil“ würde das Verb ans Satzende schicken.',
+                es: 'Conector causal en posición 0 («pues / porque») con orden de oración principal (el verbo conjugado va en posición 2: «kann»). Con «weil» el verbo iría al final.'
+            },
+            7: {
+                correctId: 'D',
+                correctWord: 'zu',
+                wortart: 'Infinitivkonstruktion (zu + Infinitiv)',
+                de: 'Infinitivkonstruktion (zu + Infinitiv) nach dem Reflexivverb „sich freuen“ („zu Fuß ... zu gehen“).',
+                es: 'Construcción de infinitivo («zu» + infinitivo) exigida por el verbo «sich freuen» («zu Fuß ... zu gehen» = alegrarse de ir a pie).'
+            },
+            8: {
+                correctId: 'I',
+                correctWord: 'früher',
+                wortart: 'Temporaladverb (Vergangenheit)',
+                de: 'Temporaladverb für die Vergangenheit (Perfekt: „hat ... gewohnt“), im Kontrast zu „Jetzt“ im nächsten Satz.',
+                es: 'Adverbio temporal de pasado («antes»), coherente con el pretérito perfecto («hat gewohnt») y en contraste con «Jetzt» (ahora).'
+            },
+            9: {
+                correctId: 'C',
+                correctWord: 'gefällt',
+                wortart: 'Verb (3. Person Singular Präsens + Dativ „Ihm“)',
+                de: 'Konjugiertes Verb (3. Person Singular Präsens) mit Dativobjekt („Ihm gefällt das“ = Es macht ihm Spaß / er mag es).',
+                es: 'Verbo conjugado (3.ª pers. sing. presente) que rige dativo («Ihm gefällt das» = Eso le gusta).'
+            },
+            10: {
+                correctId: 'N',
+                correctWord: 'um',
+                wortart: 'Präfix von einem trennbaren Verb',
+                de: 'Präfix am Satzende vom trennbaren Verb „umsteigen“ („steigt ... in den Bus ... um“ = das Verkehrsmittel wechseln).',
+                es: 'Prefijo separable situado al final de la frase del verbo separable «umsteigen» («steigt ... um» = hacer transbordo / cambiar al autobús).'
+            }
+        };
+
+        // 3. Estructura de los testimonios del texto
+        const SECTIONS = [
+            {
+                id: 'linn',
+                name: 'Linn (15 Jahre)',
+                transport: 'mit dem Fahrrad',
+                icon: '🚲',
+                badgeColor: 'bg-emerald-100 text-emerald-800',
+                gaps: [0, 1],
+                html: `Linn wohnt ganz in der {{0}} von ihrer Schule. Und zu ihren Freundinnen und Freunden ist es auch nicht weit. {{1}} fährt sie oft mit dem Fahrrad. Das geht am schnellsten. Wenn sie Freunde besuchen möchte, die nicht in der Nähe wohnen, nimmt sie die Straßenbahn. Im Winter ist es manchmal zu kalt zum Fahrradfahren. Und manchmal ist es auch zu gefährlich.`
+            },
+            {
+                id: 'josie',
+                name: 'Josie (19 Jahre)',
+                transport: 'mit der S-Bahn',
+                icon: '🚆',
+                badgeColor: 'bg-sky-100 text-sky-800',
+                gaps: [2, 3],
+                html: `Josie ist schon 19 Jahre alt, aber sie hat noch keinen Führerschein. Deshalb kann sie noch nicht {{2}} mit dem Auto fahren. Von ihrer Wohnung zu ihrer Schule sind es 32 Kilometer. Sie nimmt die S-Bahn, weil das am schnellsten geht. Ihre Freundinnen und Freunde {{3}} Josie meistens mit dem Bus. Manchmal ist Josie sauer, weil die Busse und Bahnen zu spät kommen. Manchmal kommen die öffentlichen Verkehrsmittel auch gar nicht.`
+            },
+            {
+                id: 'lara',
+                name: 'Lara-Sophie (11 Jahre)',
+                transport: 'mit dem Fahrrad',
+                icon: '🚴‍♀️',
+                badgeColor: 'bg-emerald-100 text-emerald-800',
+                gaps: [4, 5],
+                html: `Lara-Sophie fährt fast immer mit dem Fahrrad. Denn das macht fit und {{4}}. Sie fährt damit zum Beispiel zur Schule, zu Freunden, zum Einkaufen, zum Sport oder auch zum Arzt. Nur wenn sie mehr als fünf Kilometer fahren muss, {{5}} Lara-Sophie manchmal den Bus oder das Auto.`
+            },
+            {
+                id: 'ise',
+                name: 'Ise (14 Jahre)',
+                transport: 'mit der Straßenbahn',
+                icon: '🚋',
+                badgeColor: 'bg-amber-100 text-amber-800',
+                gaps: [6],
+                html: `Ise wohnt in einer großen Stadt. Dort gibt es S-Bahnen, U-Bahnen und Straßenbahnen. Ise fährt gerne mit der Bahn, {{6}} so kann sie alleine mit ihren Freundinnen und Freunden unterwegs sein. Zur Schule fährt Ise mit der Straßenbahn.`
+            },
+            {
+                id: 'emil',
+                name: 'Emil (18)',
+                transport: 'zu Fuß',
+                icon: '🚶‍♂️',
+                badgeColor: 'bg-purple-100 text-purple-800',
+                gaps: [7],
+                html: `Emil läuft gern und schnell. Er muss morgens die Bahn nehmen. Dann freut er sich, zu Fuß vom Bahnhof zur Schule {{7}} gehen. Das ist nicht weit. Er kann auch das Fahrrad nehmen. Aber die Bahn ist oft voll und es ist nicht viel Platz für das Fahrrad.`
+            },
+            {
+                id: 'finn',
+                name: 'Finn (19)',
+                transport: 'mit dem Auto',
+                icon: '🚗',
+                badgeColor: 'bg-rose-100 text-rose-800',
+                gaps: [8, 9],
+                html: `Finn hat {{8}} in einer großen Stadt gewohnt und ist viel mit Bus und Bahn gefahren. Jetzt wohnt er auf dem Dorf und er fährt viel mit dem Auto zum Beispiel zur Schule, zum Einkaufen, zum Fitnessstudio oder zum Friseur. Ihm {{9}} das, weil das Auto schnell ist. Für kurze Wege nimmt Finn auch das Fahrrad. Oder er geht zu Fuß.`
+            },
+            {
+                id: 'lunes',
+                name: 'Lunes (12)',
+                transport: 'mit dem Roller und dem Bus',
+                icon: '🛴',
+                badgeColor: 'bg-indigo-100 text-indigo-800',
+                gaps: [10],
+                html: `Lunes fährt mit dem Roller zum Bahnhof und steigt dann in den Bus zur Schule {{10}}. Das geht schnell und macht Spaß. In der Freizeit fährt Lunes auch oft mit der Bahn und mit dem Auto.`
+            }
+        ];
+
+        // Estado de la aplicación
+        let userAnswers = {}; // { 1: 'F', 2: 'J', ... }
+        let isChecked = false;
+        let visibleHints = {}; // { 1: true/false }
+        let visibleExplanations = {}; // { 0: true/false, 1: true/false }
+
+        // Renderizar el Banco de Palabras
+        function renderWordBank() {
+            const container = document.getElementById('word-bank');
+            const usedIds = new Set(Object.values(userAnswers).filter(Boolean));
+            usedIds.add('A'); // A (Nähe) es el ejemplo 0 y siempre está usada
+
+            container.innerHTML = WORD_BANK.map(item => {
+                const isUsed = usedIds.has(item.id);
+                const isExample = item.isExample;
+
+                let classes = 'px-2.5 py-1 rounded-lg text-xs sm:text-sm font-medium border transition-all select-none flex items-center gap-1 ';
+                if (isExample) {
+                    classes += 'bg-emerald-50 border-emerald-200 text-emerald-700 line-through opacity-75';
+                } else if (isUsed) {
+                    classes += 'bg-slate-100 border-slate-200 text-slate-400 line-through opacity-65';
+                } else {
+                    classes += 'bg-white border-slate-300 text-slate-800 shadow-2xs hover:border-blue-400';
+                }
+
+                return `
+                    <span class="${classes}" title="${isExample ? 'Beispiel (0)' : isUsed ? 'Bereits ausgewählt' : 'Verfügbar'}">
+                        <span class="font-bold text-slate-500">${item.id})</span>
+                        <span>${item.word}</span>
+                    </span>
+                `;
+            }).join('');
+        }
+
+        // Generar el HTML de cada hueco (ejemplo 0 o desplegables 1-10)
+        function createGapHTML(gapNum) {
+            const gapInfo = GAPS_DATA[gapNum];
+
+            // Caso Ejemplo 0
+            if (gapInfo.isExample) {
+                return `
+                    <span class="inline-flex items-center align-baseline mx-1 my-0.5">
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg bg-emerald-100 border border-emerald-300 text-emerald-900 font-semibold text-sm sm:text-base shadow-2xs">
+                            <span class="text-xs font-bold bg-emerald-600 text-white px-1.5 py-0.2 rounded">0</span>
+                            <span>${gapInfo.correctWord}</span>
+                            <span class="text-xs font-normal text-emerald-700">(A)</span>
+                        </span>
+                        <button type="button" onclick="toggleExplanation(${gapNum})" 
+                            class="ml-1 inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition cursor-pointer"
+                            title="Erklärung anzeigen / Ver explicación">
+                            <span>ℹ️ Info</span>
+                        </button>
+                    </span>
+                `;
+            }
+
+            // Casos Huecos 1 al 10
+            const selectedVal = userAnswers[gapNum] || '';
+            let selectStateClasses = 'bg-slate-50 border-slate-300 text-slate-900 hover:border-blue-400';
+            let statusIcon = '';
+
+            if (isChecked) {
+                if (selectedVal === gapInfo.correctId) {
+                    selectStateClasses = 'bg-emerald-50 border-emerald-500 text-emerald-900 font-semibold ring-2 ring-emerald-500/20';
+                    statusIcon = `<span class="ml-1 text-emerald-600 font-bold" title="Richtig!">✓</span>`;
+                } else {
+                    selectStateClasses = 'bg-rose-50 border-rose-500 text-rose-900 font-semibold ring-2 ring-rose-500/20';
+                    statusIcon = `
+                        <span class="ml-1 inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 border border-emerald-300 text-xs font-bold" title="Richtige Lösung">
+                            ✓ ${gapInfo.correctId}: ${gapInfo.correctWord}
+                        </span>
+                    `;
+                }
+            }
+
+            // Opciones del desplegable (excluyendo 'A' que es el ejemplo)
+            const optionsHTML = WORD_BANK.filter(w => !w.isExample).map(item => {
+                const selectedAttr = selectedVal === item.id ? 'selected' : '';
+                return `<option value="${item.id}" ${selectedAttr}>${item.id}) ${item.word}</option>`;
+            }).join('');
+
+            const isHintOpen = !!visibleHints[gapNum];
+            const isExpOpen = !!visibleExplanations[gapNum];
+
+            return `
+                <span class="inline-flex flex-wrap items-center align-baseline mx-1 my-1 gap-1">
+                    <span class="inline-flex items-center">
+                        <span class="inline-flex items-center justify-center w-6 h-7 rounded-l-lg bg-slate-700 text-white text-xs font-bold select-none">
+                            ${gapNum}
+                        </span>
+                        <select 
+                            id="gap-select-${gapNum}"
+                            onchange="handleSelectChange(${gapNum}, this.value)"
+                            aria-label="Lücke ${gapNum}"
+                            class="gap-select h-7 pl-2 pr-7 rounded-r-lg border text-sm sm:text-base transition cursor-pointer ${selectStateClasses}">
+                            <option value="">— wählen —</option>
+                            ${optionsHTML}
+                        </select>
+                    </span>
+
+                    <!-- Botón discreto de Pista Gramatical (Wortart) -->
+                    <button type="button" 
+                        onclick="toggleHint(${gapNum})"
+                        class="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-medium border transition cursor-pointer ${isHintOpen ? 'bg-amber-100 border-amber-400 text-amber-900' : 'bg-amber-50/70 border-amber-200 text-amber-800 hover:bg-amber-100'}"
+                        title="Grammatik-Tipp / Wortart anzeigen">
+                        <span>💡</span>
+                        <span class="hidden sm:inline">Wortart</span>
+                    </button>
+
+                    ${statusIcon}
+
+                    <!-- Botón de Explicación Bilingüe (aparece tras corregir) -->
+                    ${isChecked ? `
+                        <button type="button"
+                            onclick="toggleExplanation(${gapNum})"
+                            class="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-medium border transition cursor-pointer ${isExpOpen ? 'bg-blue-600 border-blue-600 text-white' : 'bg-blue-50 border-blue-200 text-blue-700 hover:bg-blue-100'}">
+                            <span>📖 Erklärung / ES</span>
+                        </button>
+                    ` : ''}
+                </span>
+            `;
+        }
+
+        // Renderizar todas las tarjetas de los jóvenes
+        function renderSections() {
+            const container = document.getElementById('sections-container');
+
+            container.innerHTML = SECTIONS.map(sec => {
+                // Reemplazar marcadores {{n}} por el HTML interactivo de cada hueco
+                const processedText = sec.html.replace(/\{\{(\d+)\}\}/g, (_, numStr) => {
+                    return createGapHTML(parseInt(numStr, 10));
+                });
+
+                // Paneles de pistas gramaticales (Wortart) activos en esta sección
+                const activeHintsHTML = sec.gaps
+                    .filter(g => visibleHints[g])
+                    .map(g => {
+                        const info = GAPS_DATA[g];
+                        return `
+                            <div class="fade-in flex items-start gap-2.5 p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-950 text-xs sm:text-sm">
+                                <span class="font-bold px-2 py-0.5 rounded bg-amber-200 text-amber-900 shrink-0">Lücke ${g}</span>
+                                <div>
+                                    <span class="font-semibold text-amber-800">Gesuchte Wortart / Struktur:</span>
+                                    <span class="font-medium">${info.wortart}</span>
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
+
+                // Paneles de explicaciones bilingües (DE + ES) activos en esta sección
+                const activeExplanationsHTML = sec.gaps
+                    .filter(g => visibleExplanations[g])
+                    .map(g => {
+                        const info = GAPS_DATA[g];
+                        const isExample = info.isExample;
+                        const userChoice = userAnswers[g];
+                        const isRight = isExample || userChoice === info.correctId;
+
+                        return `
+                            <div class="fade-in p-3.5 rounded-xl border ${isRight ? 'bg-emerald-50/70 border-emerald-200' : 'bg-slate-50 border-slate-200'} text-xs sm:text-sm space-y-1.5">
+                                <div class="flex flex-wrap items-center justify-between gap-2 pb-1 border-b border-slate-200/80">
+                                    <div class="flex items-center gap-2">
+                                        <span class="font-bold px-2 py-0.5 rounded bg-slate-800 text-white">
+                                            ${isExample ? 'Beispiel 0' : 'Lücke ' + g}
+                                        </span>
+                                        <span class="font-bold text-emerald-700">
+                                            Lösung: ${info.correctId}) ${info.correctWord}
+                                        </span>
+                                        <span class="text-xs text-slate-500 italic">(${info.wortart})</span>
+                                    </div>
+                                    <button type="button" onclick="toggleExplanation(${g})" class="text-slate-400 hover:text-slate-600 text-xs font-medium cursor-pointer">✕ Schließen</button>
+                                </div>
+                                <p class="text-slate-800 leading-relaxed">
+                                    <span class="inline-block font-bold text-xs px-1.5 py-0.2 rounded bg-slate-200 text-slate-700 mr-1">DE</span>
+                                    ${info.de}
+                                </p>
+                                <p class="text-slate-700 leading-relaxed">
+                                    <span class="inline-block font-bold text-xs px-1.5 py-0.2 rounded bg-blue-100 text-blue-800 mr-1">ES</span>
+                                    ${info.es}
+                                </p>
+                            </div>
+                        `;
+                    }).join('');
+
+                const hasCallouts = activeHintsHTML.length > 0 || activeExplanationsHTML.length > 0;
+
+                return `
+                    <article class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-xs hover:shadow-md transition-shadow">
+                        <!-- Encabezado de la persona -->
+                        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b border-slate-100">
+                            <div class="flex items-center gap-2.5">
+                                <span class="text-2xl" aria-hidden="true">${sec.icon}</span>
+                                <h2 class="text-lg font-bold text-slate-900">${sec.name}</h2>
+                            </div>
+                            <span class="px-3 py-1 rounded-full text-xs font-semibold ${sec.badgeColor}">
+                                ${sec.transport}
+                            </span>
+                        </div>
+
+                        <!-- Cuerpo del texto con huecos -->
+                        <div class="text-slate-800 text-base sm:text-[17px] leading-[2.1] tracking-normal">
+                            ${processedText}
+                        </div>
+
+                        <!-- Zona desplegable de Pistas Gramaticales y Explicaciones Bilingües -->
+                        ${hasCallouts ? `
+                            <div class="mt-4 pt-3 border-t border-slate-100 space-y-2.5">
+                                ${activeHintsHTML}
+                                ${activeExplanationsHTML}
+                            </div>
+                        ` : ''}
+                    </article>
+                `;
+            }).join('');
+        }
+
+        // Manejador al cambiar un desplegable
+        function handleSelectChange(gapNum, value) {
+            if (value === '') {
+                delete userAnswers[gapNum];
+            } else {
+                userAnswers[gapNum] = value;
+            }
+            renderWordBank();
+            // Si ya estaba corregido, actualizamos la vista para reflejar el cambio
+            if (isChecked) {
+                updateScoreDisplay();
+                renderSections();
+            }
+        }
+
+        // Alternar pista gramatical (Wortart)
+        function toggleHint(gapNum) {
+            visibleHints[gapNum] = !visibleHints[gapNum];
+            renderSections();
+        }
+
+        // Alternar explicación bilingüe (DE + ES)
+        function toggleExplanation(gapNum) {
+            visibleExplanations[gapNum] = !visibleExplanations[gapNum];
+            renderSections();
+        }
+
+        // Calcular y mostrar la puntuación
+        function updateScoreDisplay() {
+            let score = 0;
+            for (let i = 1; i <= 10; i++) {
+                if (userAnswers[i] === GAPS_DATA[i].correctId) {
+                    score++;
+                }
+            }
+            const scoreEl = document.getElementById('score-display');
+            const badgeEl = document.getElementById('score-badge');
+            scoreEl.textContent = `Punkte: ${score} / 10`;
+
+            if (score >= 8) {
+                badgeEl.className = 'w-10 h-10 rounded-full bg-emerald-500 text-white flex items-center justify-center font-bold text-sm shadow-sm';
+                badgeEl.textContent = `${score * 10}%`;
+            } else if (score >= 5) {
+                badgeEl.className = 'w-10 h-10 rounded-full bg-amber-500 text-white flex items-center justify-center font-bold text-sm shadow-sm';
+                badgeEl.textContent = `${score * 10}%`;
+            } else {
+                badgeEl.className = 'w-10 h-10 rounded-full bg-rose-500 text-white flex items-center justify-center font-bold text-sm shadow-sm';
+                badgeEl.textContent = `${score * 10}%`;
+            }
+        }
+
+        // Comprobar todas las respuestas
+        document.getElementById('btn-check').addEventListener('click', () => {
+            isChecked = true;
+            // Abrimos automáticamente las explicaciones de los huecos fallados o vacíos para ayudar al alumno
+            for (let i = 1; i <= 10; i++) {
+                if (userAnswers[i] !== GAPS_DATA[i].correctId) {
+                    visibleExplanations[i] = true;
+                }
+            }
+            updateScoreDisplay();
+            renderSections();
+            // Desplazamiento suave hacia arriba para ver el marcador
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+
+        // Reiniciar el ejercicio
+        document.getElementById('btn-reset').addEventListener('click', () => {
+            userAnswers = {};
+            isChecked = false;
+            visibleHints = {};
+            visibleExplanations = {};
+
+            document.getElementById('score-display').textContent = 'Punkte: — / 10';
+            const badgeEl = document.getElementById('score-badge');
+            badgeEl.className = 'w-10 h-10 rounded-full bg-slate-700 flex items-center justify-center text-slate-300 font-bold text-sm';
+            badgeEl.textContent = 'B1';
+
+            renderWordBank();
+            renderSections();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+
+        // Inicialización al cargar la página
+        window.addEventListener('DOMContentLoaded', () => {
+            renderWordBank();
+            renderSections();
+        });
+    </script>
+</body>
+</html>
